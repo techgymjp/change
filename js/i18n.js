@@ -52,6 +52,9 @@
       record: '{cur}の自己ベスト：<b>{total}</b>点（{n}枚・★{p}・{time}）', recordOld: '{cur}の自己ベスト：<b>{n}</b>枚',
       shareText: 'お釣りピッタリ（{cur}）で {total}点！\n硬貨 {n}枚減・パーフェクト {p}/{rounds}・{time}{redo}\nチャレンジコード {code}',
       footer: '© お釣りピッタリ',
+      // web-only:start
+      storeAndroid: 'Android アプリ版（Google Play）',
+      // web-only:end
       privacy: 'プライバシーポリシー', privacyUrl: 'https://techgym.jp/privacy-policy/', adSettings: '広告の設定',
       pauseTitle: '一時停止中', resume: '再開',
       redoWatch: '📺 広告を見てこの会計をやり直す', redoNote: 'あと {n} 回（1ゲーム {max} 回まで）', redoSkip: 'スキップ（{s}）',
@@ -103,6 +106,9 @@
       record: '{cur} best: <b>{total}</b> pts ({n} coins · ★{p} · {time})', recordOld: '{cur} best: <b>{n}</b> coins',
       shareText: 'I scored {total} pts in Perfect Change ({cur})!\nSaved {n} coins · Perfect {p}/{rounds} · {time}{redo}\nChallenge code {code}',
       footer: '© Perfect Change',
+      // web-only:start
+      storeAndroid: 'Android app (Google Play)',
+      // web-only:end
       privacy: 'Privacy policy', privacyUrl: 'https://techgym.jp/privacy-policy-en/', adSettings: 'Ad settings',
       pauseTitle: 'Paused', resume: 'Resume',
       redoWatch: '📺 Watch an ad to redo this customer', redoNote: '{n} left ({max} per game)', redoSkip: 'Skip ({s})',
