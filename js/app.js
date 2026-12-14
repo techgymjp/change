@@ -750,9 +750,10 @@
     return SHARE_URL;
   }
   function shareText() {
-    const marks = state.history.map((h) => (h.perfect ? '🟩' : h.after < h.before ? '🟨' : '⬜')).join('');
+    // 絵文字は 1 文字が 2 単位のもの（🟩🟨）と 1 単位のもの（⬜）があるので、配列のまま 10 個ずつに分ける
+    const marks = state.history.map((h) => (h.perfect ? '🟩' : h.after < h.before ? '🟨' : '⬜'));
     return t('shareText', { cur: t('cur' + state.code), total: state.eval.total, n: state.score, p: state.perfect, rounds: C.ROUNDS, time: fmtTime(state.elapsed), code: state.seed, redo: state.redoUsed ? t('shareRedo', { n: state.redoUsed }) : '' }) +
-      '\n' + marks.slice(0, 10) + '\n' + marks.slice(10);
+      '\n' + marks.slice(0, 10).join('') + '\n' + marks.slice(10).join('');
   }
   function updateShareLinks() {
     const text = shareText(), url = shareUrl();
