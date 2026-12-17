@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- ホーム画面に出るアプリ名（この言語の端末） -->
+    <string name="app_name">Точная сдача</string>
+    <string name="title_activity_main">Точная сдача</string>
+</resources>

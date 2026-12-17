@@ -68,7 +68,7 @@
     for (let i = cur.denoms.length - 1; i >= 0; i--) {
       if (counts[i]) parts.push(I.coinName(cur, cur.denoms[i].v, cur.denoms[i].name) + '×' + counts[i]);
     }
-    return parts.join(I.lang() === 'en' ? ', ' : '、') || t('none');
+    return parts.join(t('listSep')) || t('none');
   }
 
   // ---------- 画面切り替え ----------
@@ -211,6 +211,7 @@
     // 中身メモまで描いてから、残りの高さに小銭入れを合わせる
     fitPurse();
     layoutPurse();
+    fitButtons();
   }
 
   /**
@@ -543,7 +544,7 @@
     } else if (rule === 'waste') {
       const back = [];
       cur.denoms.forEach((d, i) => { if (state.tray[i] > 0 && res.change[i] > 0) back.push(I.coinName(cur, d.v, d.name)); });
-      v.innerHTML = '<span class="big">' + t('vWaste') + '</span><span>' + t('vWasteSub', { list: back.join(I.lang() === 'en' ? ', ' : '・') }) + '</span>';
+      v.innerHTML = '<span class="big">' + t('vWaste') + '</span><span>' + t('vWasteSub', { list: back.join(t('wasteSep')) }) + '</span>';
       v.className = 'verdict out';
     } else if (isPerfect) {
       v.innerHTML = '<span class="big">' + t('vPerfect') + '</span><span>' + t('vPerfectSub') + '</span>';
@@ -899,11 +900,15 @@
     else if (navigator.share) navigator.share(data).catch(() => {});
   });
   // 言語切り替え
-  const langBtn = $('btnLang');
-  const syncLang = () => (langBtn.textContent = I.lang() === 'ja' ? 'EN' : 'JA');
-  langBtn.addEventListener('click', () => {
-    I.setLang(I.lang() === 'ja' ? 'en' : 'ja');
+  // 15 言語のメニュー（その言語での名前で並べる）
+  const langSel = $('langSel');
+  I.list().forEach(([code, name]) => langSel.add(new Option(name, code)));
+  const syncLang = () => (langSel.value = I.lang());
+  langSel.addEventListener('change', () => {
+    I.setLang(langSel.value);
     syncLang();
+    syncPrivacy();
+    setTimeout(fitButtons, 0);
     try {
       const u = new URL(location.href);
       u.searchParams.set('lang', I.lang());
@@ -918,10 +923,20 @@
   if (window.APP_VERSION && window.APP_VERSION !== 'dev') $('buildInfo').textContent = window.APP_VERSION;
   A.initDone.then(() => { if (A.privacyOptionsRequired) $('adPrivacy').hidden = false; updateBanner(); });
   $('adPrivacyLink').addEventListener('click', (e) => { e.preventDefault(); A.showPrivacyOptions(); });
-  const syncPrivacy = () => ($('privacyLink').href = t('privacyUrl'));
-  langBtn.addEventListener('click', syncPrivacy);
+  // 釣銭機のボタン（返却・精算）の文字が入りきらない言語では、1 行のまま小さくする
+  function fitButtons() {
+    document.querySelectorAll('.mbtn').forEach((b) => {
+      b.style.fontSize = '';
+      if (!b.offsetParent) return;
+      let s = parseFloat(getComputedStyle(b).fontSize);
+      while (b.scrollWidth > b.clientWidth && s > 9) { s -= 0.5; b.style.fontSize = s + 'px'; }
+    });
+  }
+  window.addEventListener('resize', fitButtons);
+  function syncPrivacy() { $('privacyLink').href = t('privacyUrl'); }
   I.apply();
   syncLang();
+  fitButtons();
   syncPrivacy();
   updateBanner();
   $('inserted').dataset.empty = t('insertedEmpty');
