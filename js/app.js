@@ -13,7 +13,8 @@
   // Android アプリ(Capacitor)で動いているか。Web 版では Capacitor がないので何もしない
   const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
   const plugin = (name) => (NATIVE && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null);
-  const SHARE_URL = 'https://techgym.jp/column/claude-code-game-change/'; // シェアボタンで送る URL
+  const SHARE_URL = 'https://techgymjp.github.io/change/'; // シェアボタンで送る URL（Web 版のゲーム、GitHub Pages）
+  const SHARE_TAG = '#techgym'; // 共有文に付けるハッシュタグ（全言語）
   const REDO_MAX = 5;      // リワード広告の「やり直し」は 1 ゲーム 5 回まで
   const REDO_DELAY = 2500; // 失敗の結果を見届けてから案内を出す
   const REDO_WAIT = 6;     // 案内は 6 秒で自動的に消して先へ進む
@@ -746,15 +747,18 @@
   }
 
   // ---------- シェア ----------
-  // シェアするのは紹介記事の URL（Web 版・アプリとも）
+  // シェアするのは Web 版ゲームの URL（Web 版・アプリとも）。同じ問題で遊べるよう通貨とチャレンジコードを付ける
   function shareUrl() {
-    return SHARE_URL;
+    const u = new URL(SHARE_URL);
+    u.searchParams.set('cur', state.code);
+    u.searchParams.set('code', state.seed);
+    return u.toString();
   }
   function shareText() {
     // 絵文字は 1 文字が 2 単位のもの（🟩🟨）と 1 単位のもの（⬜）があるので、配列のまま 10 個ずつに分ける
     const marks = state.history.map((h) => (h.perfect ? '🟩' : h.after < h.before ? '🟨' : '⬜'));
     return t('shareText', { cur: t('cur' + state.code), total: state.eval.total, n: state.score, p: state.perfect, rounds: C.ROUNDS, time: fmtTime(state.elapsed), code: state.seed, redo: state.redoUsed ? t('shareRedo', { n: state.redoUsed }) : '' }) +
-      '\n' + marks.slice(0, 10).join('') + '\n' + marks.slice(10).join('');
+      '\n' + marks.slice(0, 10).join('') + '\n' + marks.slice(10).join('') + '\n' + SHARE_TAG;
   }
   function updateShareLinks() {
     const text = shareText(), url = shareUrl();
