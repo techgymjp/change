@@ -704,6 +704,7 @@
   }
 
   function finish() {
+    state.adDue = true; // 1 ゲームを遊び終えた: 結果画面から次へ進むときに全画面広告を 1 回出してよい
     const maxScore = state.rounds.reduce((s, r) => s + (C.coinCount(r.wallet, state.cur) - r.best.coinsAfter), 0);
     const ev = evaluate(maxScore);
     state.eval = ev;
@@ -769,11 +770,18 @@
 
   // ---------- イベント ----------
   // ---------- 全画面広告(アプリのみ) ----------
-  // 「プレイを始める」「トップに戻る」「ポーズからの再開」「結果画面からもう一度」のたびに出す
+  // AdMob の「コンテンツよりも広告が多い」の指摘を受けて、1 ゲーム（20 問）を遊び終えたあとの区切りでだけ出す:
+  // 結果画面から「再挑戦」「トップへ」に進むときに 1 回。前回から 3 分たっていなければ出さない。
+  // プレイ開始・遊び方・ポーズからの再開・ポーズからトップへでは出さない
+  const INTERSTITIAL_GAP_MS = 3 * 60 * 1000;
   let adBusy = false;
+  let lastInterstitial = 0;
   async function withInterstitial(next) {
     if (adBusy) return;
-    if (A.available) {
+    const due = state.adDue && Date.now() - lastInterstitial >= INTERSTITIAL_GAP_MS;
+    state.adDue = false;
+    if (A.available && due) {
+      lastInterstitial = Date.now();
       adBusy = true;
       $('pauseMenu').hidden = true;
       await A.showInterstitial(3000);
@@ -782,21 +790,20 @@
     next();
   }
   function goHome() {
-    withInterstitial(() => {
-      closeRedo();
-      stopAuto();
-      $('modal').hidden = true;
-      state.paused = false;
-      renderRecords();
-      show('screenStart');
-    });
+    closeRedo();
+    stopAuto();
+    $('modal').hidden = true;
+    $('pauseMenu').hidden = true;
+    state.paused = false;
+    renderRecords();
+    show('screenStart');
   }
   document.querySelectorAll('[data-cur]').forEach((b) =>
     b.addEventListener('click', () => {
       S.unlock();
       BGM.start();
       const seed = $('seedInput').value.trim().toUpperCase();
-      withInterstitial(() => startGame(b.dataset.cur, seed));
+      startGame(b.dataset.cur, seed);
     })
   );
 
@@ -812,14 +819,12 @@
     updateBanner();
   }
   function resumeGame() {
-    withInterstitial(() => {
-      state.paused = false;
-      $('pauseMenu').hidden = true;
-      if ($('modal').hidden) state.roundStart = performance.now();
-      else if (state.resumeAuto && !redo.active && !redo.timer) startAuto(3000);
-      state.resumeAuto = false;
-      updateBanner();
-    });
+    state.paused = false;
+    $('pauseMenu').hidden = true;
+    if ($('modal').hidden) state.roundStart = performance.now();
+    else if (state.resumeAuto && !redo.active && !redo.timer) startAuto(3000);
+    state.resumeAuto = false;
+    updateBanner();
   }
   $('pauseResume').addEventListener('click', resumeGame);
   $('pauseHome').addEventListener('click', goHome);
@@ -841,9 +846,9 @@
     });
   }
 
-  // ---------- バナー広告: トップ・遊び方・ポーズ・結果画面だけ ----------
+  // ---------- バナー広告: 結果画面だけ（中身の少ないトップ・遊び方・ポーズには出さない） ----------
   function updateBanner() {
-    const want = !inGame() || state.paused;
+    const want = !$('screenEnd').hidden;
     A.setBanner(want);
     document.body.classList.toggle('has-banner', A.available && want);
   }
@@ -890,7 +895,7 @@
   ]);
   decoPile($('howPile'), [['JPY', 10, 36, 56, 45.9, 30], ['JPY', 1, 62, 46, 39.0, 100], ['JPY', 100, 48, 40, 44.1, -20], ['JPY', 50, 66, 66, 41.0, 10]]);
   $('btnRetry').addEventListener('click', () => withInterstitial(() => startGame(state.code, state.seed)));
-  $('btnHome').addEventListener('click', goHome);
+  $('btnHome').addEventListener('click', () => withInterstitial(goHome));
   $('btnShare').addEventListener('click', () => {
     const text = shareText() + '\n' + shareUrl();
     const done = () => { $('copyLabel').textContent = t('copied'); setTimeout(() => ($('copyLabel').textContent = t('copy')), 1500); };

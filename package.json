@@ -1,6 +1,6 @@
 {
   "name": "otsuri-pittari",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "お釣りピッタリ がま口から硬貨を探して自動釣銭機へ。支払い後の小銭を一番少なくするゲーム（Web / Android）",
   "scripts": {
